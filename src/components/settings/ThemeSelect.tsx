@@ -27,6 +27,8 @@ export const ThemeSelect = () => {
                         <SelectItem value="perpetuity">Perpetuity</SelectItem>
                         <SelectItem value="neo-brutalism">Neo Brutalism</SelectItem>
                         <SelectItem value="vitage-paper">Vitage Paper</SelectItem>
+                        <SelectItem value="cyberpunk">Cyberpunk</SelectItem>
+                        <SelectItem value="darkmatter">Darkmatter</SelectItem>
                     </SelectContent>
                 </Select>
                 <Button onClick={handleModeToggle} className="min-w-32">

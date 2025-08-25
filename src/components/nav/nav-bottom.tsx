@@ -1,5 +1,5 @@
-import { type Icon } from "@tabler/icons-react";
-import { Link } from "react-router";
+import { IconSettings } from "@tabler/icons-react"
+import { Link } from "react-router"
 
 import {
   SidebarGroup,
@@ -7,28 +7,27 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar";
+} from "@/components/ui/sidebar"
 
-export function NavMain({
-  items,
-}: {
-  items: {
-    title: string
-    url: string
-    icon?: Icon
-  }[]
-}) {
+
+const items = [
+  {
+    title: "Settings",
+    url: "/settings",
+    icon: IconSettings,
+  }
+]
+
+export function NavBottom() {
   return (
-    <SidebarGroup>
-      <SidebarGroupContent className="flex flex-col gap-2">
-        <SidebarMenu>
-        </SidebarMenu>
+    <SidebarGroup className="mt-auto">
+      <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton tooltip={item.title} asChild>
+              <SidebarMenuButton asChild>
                 <Link to={item.url}>
-                  {item.icon && <item.icon />}
+                  <item.icon />
                   <span>{item.title}</span>
                 </Link>
               </SidebarMenuButton>

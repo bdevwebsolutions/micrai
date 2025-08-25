@@ -4,13 +4,15 @@ import "../themes/bold-tech.css"
 import "../themes/perpetuity.css"
 import "../themes/neo-brutalism.css"
 import "../themes/vitage-paper.css"
-export type ThemeName = "default" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper"
+import "../themes/cyberpunk.css"
+import "../themes/darkmatter.css"
+export type ThemeName = "default" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper" | "cyberpunk" | "darkmatter"
 export type ThemeMode = "light" | "dark"
 
 type ThemeProviderProps = {
   children: React.ReactNode
   // Back-compat: maps to initial name/mode
-  defaultTheme?: "light" | "dark" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper"
+  defaultTheme?: "light" | "dark" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper" | "cyberpunk" | "darkmatter"
   storageKey?: string
 }
 
@@ -40,17 +42,79 @@ export function ThemeProvider({
   const modeKey = `${storageKey}-mode`
 
   const [themeName, setThemeName] = useState<ThemeName>(() => {
-    const saved = localStorage.getItem(nameKey) as ThemeName | null
-    if (saved) return saved
-    if (defaultTheme === "bold-tech" || defaultTheme === "perpetuity" || defaultTheme === "neo-brutalism" || defaultTheme === "vitage-paper") return defaultTheme
+    try {
+      const saved = localStorage.getItem(nameKey) as ThemeName | null
+      if (saved && (["default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper", "cyberpunk", "darkmatter"] as ThemeName[]).includes(saved)) {
+        return saved
+      }
+    } catch (error) {
+      console.warn('Failed to read theme name from localStorage during init:', error)
+    }
+
+    if (defaultTheme === "bold-tech" || defaultTheme === "perpetuity" || defaultTheme === "neo-brutalism" || defaultTheme === "vitage-paper" || defaultTheme === "cyberpunk" || defaultTheme === "darkmatter") {
+      return defaultTheme
+    }
     return "default"
   })
 
   const [mode, setMode] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem(modeKey) as ThemeMode | null
-    if (saved) return saved
+    try {
+      const saved = localStorage.getItem(modeKey) as ThemeMode | null
+      if (saved && (saved === "light" || saved === "dark")) {
+        return saved
+      }
+    } catch (error) {
+      console.warn('Failed to read theme mode from localStorage during init:', error)
+    }
     return defaultTheme === "dark" ? "dark" : "light"
   })
+
+  // Ensure state is properly synced with localStorage on mount
+  useEffect(() => {
+    let mounted = true
+
+    const syncFromStorage = () => {
+      if (!mounted) return
+
+      try {
+        const savedThemeName = localStorage.getItem(nameKey) as ThemeName | null
+        const savedMode = localStorage.getItem(modeKey) as ThemeMode | null
+
+        if (savedThemeName && (["default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper", "cyberpunk", "darkmatter"] as ThemeName[]).includes(savedThemeName)) {
+          setThemeName(prev => {
+            if (prev !== savedThemeName) {
+              console.log('Hot reload: synced theme name from localStorage:', savedThemeName)
+              return savedThemeName
+            }
+            return prev
+          })
+        }
+
+        if (savedMode && (savedMode === "light" || savedMode === "dark")) {
+          setMode(prev => {
+            if (prev !== savedMode) {
+              console.log('Hot reload: synced theme mode from localStorage:', savedMode)
+              return savedMode
+            }
+            return prev
+          })
+        }
+      } catch (error) {
+        console.warn('Failed to sync theme from localStorage:', error)
+      }
+    }
+
+    // Sync immediately
+    syncFromStorage()
+
+    // Also sync after a short delay to handle hot reload timing issues
+    const timeoutId = setTimeout(syncFromStorage, 100)
+
+    return () => {
+      mounted = false
+      clearTimeout(timeoutId)
+    }
+  }, [nameKey, modeKey])
 
   useEffect(() => {
     const root = window.document.documentElement
@@ -58,7 +122,7 @@ export function ThemeProvider({
     // Use requestAnimationFrame to ensure DOM updates happen after state settles
     const updateClasses = () => {
       // Remove all possible theme classes
-      root.classList.remove("dark", "default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper")
+      root.classList.remove("dark", "default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper", "cyberpunk", "darkmatter")
 
       // Always apply the theme class
       root.classList.add(themeName)

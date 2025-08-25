@@ -1,8 +1,5 @@
-"use client"
-
-import * as React from "react"
-import { type Icon } from "@tabler/icons-react"
-import { Link } from "react-router"
+import { IconDashboard } from "@tabler/icons-react";
+import { Link } from "react-router";
 
 import {
   SidebarGroup,
@@ -10,27 +7,29 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 
-export function NavSecondary({
-  items,
-  ...props
-}: {
-  items: {
-    title: string
-    url: string
-    icon: Icon
-  }[]
-} & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
+
+const items = [
+  {
+    title: "Home",
+    url: "/",
+    icon: IconDashboard,
+  },
+]
+
+export function NavMain() {
   return (
-    <SidebarGroup {...props}>
-      <SidebarGroupContent>
+    <SidebarGroup>
+      <SidebarGroupContent className="flex flex-col gap-2">
+        <SidebarMenu>
+        </SidebarMenu>
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton tooltip={item.title} asChild>
                 <Link to={item.url}>
-                  <item.icon />
+                  {item.icon && <item.icon />}
                   <span>{item.title}</span>
                 </Link>
               </SidebarMenuButton>
