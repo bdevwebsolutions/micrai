@@ -150,7 +150,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-4" />
       </SidebarFooter>
     </Sidebar>
   )

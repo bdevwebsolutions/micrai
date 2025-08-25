@@ -1,15 +1,16 @@
-import { createContext, useContext, useEffect, useState } from "react"
+import { createContext, useContext, useEffect, useState, useCallback } from "react"
 import "../themes/default.css"
 import "../themes/bold-tech.css"
 import "../themes/perpetuity.css"
 import "../themes/neo-brutalism.css"
-export type ThemeName = "default" | "bold-tech" | "perpetuity" | "neo-brutalism"
+import "../themes/vitage-paper.css"
+export type ThemeName = "default" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper"
 export type ThemeMode = "light" | "dark"
 
 type ThemeProviderProps = {
   children: React.ReactNode
   // Back-compat: maps to initial name/mode
-  defaultTheme?: "light" | "dark" | "bold-tech" | "perpetuity" | "neo-brutalism"
+  defaultTheme?: "light" | "dark" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper"
   storageKey?: string
 }
 
@@ -41,7 +42,7 @@ export function ThemeProvider({
   const [themeName, setThemeName] = useState<ThemeName>(() => {
     const saved = localStorage.getItem(nameKey) as ThemeName | null
     if (saved) return saved
-    if (defaultTheme === "bold-tech" || defaultTheme === "perpetuity" || defaultTheme === "neo-brutalism") return defaultTheme
+    if (defaultTheme === "bold-tech" || defaultTheme === "perpetuity" || defaultTheme === "neo-brutalism" || defaultTheme === "vitage-paper") return defaultTheme
     return "default"
   })
 
@@ -53,27 +54,49 @@ export function ThemeProvider({
 
   useEffect(() => {
     const root = window.document.documentElement
-    root.classList.remove("dark", "default", "bold-tech", "perpetuity", "neo-brutalism")
 
-    // Always apply the theme class
-    root.classList.add(themeName)
+    // Use requestAnimationFrame to ensure DOM updates happen after state settles
+    const updateClasses = () => {
+      // Remove all possible theme classes
+      root.classList.remove("dark", "default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper")
 
-    if (mode === "dark") {
-      root.classList.add("dark")
+      // Always apply the theme class
+      root.classList.add(themeName)
+
+      // Apply dark mode if needed
+      if (mode === "dark") {
+        root.classList.add("dark")
+      }
     }
+
+    requestAnimationFrame(updateClasses)
   }, [themeName, mode])
+
+  const setThemeNameWithStorage = useCallback((name: ThemeName) => {
+    try {
+      localStorage.setItem(nameKey, name)
+      setThemeName(name)
+    } catch (error) {
+      console.warn('Failed to save theme name to localStorage:', error)
+      setThemeName(name)
+    }
+  }, [nameKey])
+
+  const setModeWithStorage = useCallback((nextMode: ThemeMode) => {
+    try {
+      localStorage.setItem(modeKey, nextMode)
+      setMode(nextMode)
+    } catch (error) {
+      console.warn('Failed to save theme mode to localStorage:', error)
+      setMode(nextMode)
+    }
+  }, [modeKey])
 
   const value = {
     themeName,
-    setThemeName: (name: ThemeName) => {
-      localStorage.setItem(nameKey, name)
-      setThemeName(name)
-    },
+    setThemeName: setThemeNameWithStorage,
     mode,
-    setMode: (nextMode: ThemeMode) => {
-      localStorage.setItem(modeKey, nextMode)
-      setMode(nextMode)
-    },
+    setMode: setModeWithStorage,
   }
 
   return (

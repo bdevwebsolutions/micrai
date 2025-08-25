@@ -82,9 +82,9 @@
     --sidebar-accent-foreground: oklch(0.8520 0.1269 195.0354);
     --sidebar-border: oklch(0.3775 0.0564 216.5010);
     --sidebar-ring: oklch(0.8520 0.1269 195.0354);
-    --font-sans: Source Code Pro, monospace;
-    --font-serif: Source Code Pro, monospace;
-    --font-mono: Source Code Pro, monospace;
+    --font-sans: Courier New, monospace;
+    --font-serif: Courier New, monospace;
+    --font-mono: Courier New, monospace;
     --radius: 0.125rem;
     --shadow-2xs: 1px 1px 2px 0px hsl(180 70% 60% / 0.10);
     --shadow-xs: 1px 1px 2px 0px hsl(180 70% 60% / 0.10);
@@ -147,4 +147,14 @@
     --shadow-lg: var(--shadow-lg);
     --shadow-xl: var(--shadow-xl);
     --shadow-2xl: var(--shadow-2xl);
+  }
+
+
+@layer base {
+    * {
+      @apply border-border outline-ring/50;
+    }
+    body {
+      @apply bg-background text-foreground;
+    }
   }

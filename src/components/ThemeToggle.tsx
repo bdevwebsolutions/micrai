@@ -1,11 +1,15 @@
 import { Moon, Sun } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useTheme } from "@/providers/theme-provider"
+import { useCallback } from "react"
 
 export function ThemeToggle() {
     const { mode, setMode } = useTheme()
 
-    const toggle = () => setMode(mode === "light" ? "dark" : "light")
+    const toggle = useCallback(() => {
+        const newMode = mode === "light" ? "dark" : "light"
+        setMode(newMode)
+    }, [mode, setMode])
 
     return (
         <Button
