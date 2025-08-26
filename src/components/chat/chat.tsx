@@ -1,0 +1,201 @@
+
+
+
+import { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Send, X, AlertCircle } from "lucide-react";
+import { useChatStore } from "./store";
+import { openaiService, type ChatMessage } from "./openai";
+
+interface Message {
+    id: string;
+    content: string;
+    role: 'user' | 'assistant';
+    timestamp: Date;
+}
+
+export const Chat = () => {
+    const { closeChat } = useChatStore();
+    const [messages, setMessages] = useState<Message[]>([]);
+    const [inputValue, setInputValue] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+    // Auto-scroll to bottom when new messages are added
+    useEffect(() => {
+        if (scrollAreaRef.current) {
+            const scrollContainer = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
+            if (scrollContainer) {
+                scrollContainer.scrollTop = scrollContainer.scrollHeight;
+            }
+        }
+    }, [messages]);
+
+    const handleSendMessage = async () => {
+        if (!inputValue.trim() || isLoading) return;
+
+        const userMessage: Message = {
+            id: Date.now().toString(),
+            content: inputValue,
+            role: 'user',
+            timestamp: new Date(),
+        };
+
+        setMessages(prev => [...prev, userMessage]);
+        const currentInput = inputValue;
+        setInputValue("");
+        setIsLoading(true);
+        setError(null);
+
+        try {
+            // Convert messages to OpenAI format
+            const chatMessages: ChatMessage[] = [
+                {
+                    role: 'system',
+                    content: 'You are a helpful AI assistant. Be concise and helpful in your responses.'
+                },
+                ...messages.map(msg => ({
+                    role: msg.role as 'user' | 'assistant',
+                    content: msg.content
+                })),
+                {
+                    role: 'user',
+                    content: currentInput
+                }
+            ];
+
+            const response = await openaiService.sendMessage(chatMessages);
+
+            const assistantMessage: Message = {
+                id: (Date.now() + 1).toString(),
+                content: response,
+                role: 'assistant',
+                timestamp: new Date(),
+            };
+
+            setMessages(prev => [...prev, assistantMessage]);
+        } catch (error) {
+            console.error('Chat error:', error);
+            setError(error instanceof Error ? error.message : 'An unexpected error occurred');
+
+            // Add error message to chat
+            const errorMessage: Message = {
+                id: (Date.now() + 1).toString(),
+                content: `Error: ${error instanceof Error ? error.message : 'Failed to get AI response'}`,
+                role: 'assistant',
+                timestamp: new Date(),
+            };
+            setMessages(prev => [...prev, errorMessage]);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleSendMessage();
+        }
+    };
+
+    return (
+        <div className="border-l h-full flex flex-col bg-background">
+            {/* Header */}
+            <div className="flex items-center justify-between p-4 border-b">
+                <h3 className="font-semibold">AI Assistant</h3>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={closeChat}
+                >
+                    <X className="h-4 w-4" />
+                </Button>
+            </div>
+
+            {/* Error Display */}
+            {error && (
+                <div className="mx-4 mt-2 p-3 bg-destructive/10 border border-destructive/20 rounded-lg flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 text-destructive" />
+                    <p className="text-sm text-destructive">{error}</p>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setError(null)}
+                        className="ml-auto h-6 w-6 p-0"
+                    >
+                        <X className="h-3 w-3" />
+                    </Button>
+                </div>
+            )}
+
+            {/* Messages */}
+            <ScrollArea ref={scrollAreaRef} className="flex-1 p-4">
+                <div className="space-y-4">
+                    {messages.length === 0 && (
+                        <div className="text-center text-muted-foreground py-8">
+                            <p className="text-sm">Start a conversation with the AI assistant</p>
+                        </div>
+                    )}
+
+                    {messages.map((message) => (
+                        <div
+                            key={message.id}
+                            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                        >
+                            <div
+                                className={`max-w-[80%] rounded-lg p-3 ${message.role === 'user'
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-muted'
+                                    }`}
+                            >
+                                <p className="text-sm">{message.content}</p>
+                                <p className="text-xs opacity-70 mt-1">
+                                    {message.timestamp.toLocaleTimeString()}
+                                </p>
+                            </div>
+                        </div>
+                    ))}
+
+                    {isLoading && (
+                        <div className="flex justify-start">
+                            <div className="bg-muted rounded-lg p-3">
+                                <div className="flex items-center space-x-2">
+                                    <div className="animate-pulse flex space-x-1">
+                                        <div className="w-2 h-2 bg-muted-foreground rounded-full"></div>
+                                        <div className="w-2 h-2 bg-muted-foreground rounded-full"></div>
+                                        <div className="w-2 h-2 bg-muted-foreground rounded-full"></div>
+                                    </div>
+                                    <span className="text-xs text-muted-foreground">AI is typing...</span>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </ScrollArea>
+
+            {/* Input */}
+            <div className="p-4 border-t">
+                <div className="flex gap-2">
+                    <Input
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        onKeyPress={handleKeyPress}
+                        placeholder="Type your message..."
+                        disabled={isLoading}
+                        className="flex-1"
+                    />
+                    <Button
+                        onClick={handleSendMessage}
+                        disabled={!inputValue.trim() || isLoading}
+                        size="sm"
+                    >
+                        <Send className="h-4 w-4" />
+                    </Button>
+                </div>
+            </div>
+        </div>
+    );
+};

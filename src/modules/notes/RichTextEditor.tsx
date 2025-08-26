@@ -149,14 +149,6 @@ export const RichTextEditor = ({
                     <Strikethrough className="h-4 w-4" />
                 </Button>
 
-                <Button
-                    variant={editor.isActive('code') ? 'default' : 'ghost'}
-                    size="sm"
-                    onClick={() => editor.chain().focus().toggleCode().run()}
-                >
-                    <Code className="h-4 w-4" />
-                </Button>
-
                 <div className="w-px h-6 bg-border mx-1" />
 
                 <Button

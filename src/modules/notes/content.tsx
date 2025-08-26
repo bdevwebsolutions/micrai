@@ -3,16 +3,22 @@
 
 
 import { useNotesStore } from "./store";
-import { updateNote } from "./bindings";
+import { updateNote, createNote } from "./bindings";
 import { Input } from "@/components/ui/input";
 import { RichTextEditor } from "./RichTextEditor";
 import { useEffect, useState, useCallback } from "react";
 import { debounce } from "lodash-es";
 import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
+import { Trash2, Copy } from "lucide-react";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export const NotesContent = () => {
-    const { focusedNoteId, notes, updateNote: updateNoteInStore, removeNote } = useNotesStore();
+    const { focusedNoteId, notes, updateNote: updateNoteInStore, removeNote, addNote, setFocusedNote } = useNotesStore();
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
     const [isSaving, setIsSaving] = useState(false);
@@ -83,6 +89,38 @@ export const NotesContent = () => {
         }
     };
 
+    // Handle note duplication
+    const handleDuplicateNote = async () => {
+        if (!focusedNote) return;
+
+        try {
+            const duplicatedNote = await createNote({
+                title: `${focusedNote.title || "Untitled Note"} (duplicate)`,
+                content: focusedNote.content || "",
+                content_text: focusedNote.content_text || "",
+            });
+
+            if (duplicatedNote) {
+                addNote({
+                    id: duplicatedNote.id,
+                    title: duplicatedNote.title,
+                    content: duplicatedNote.content,
+                    content_text: duplicatedNote.content_text,
+                    metadata: duplicatedNote.metadata,
+                    ai_analysis: duplicatedNote.ai_analysis,
+                    version: duplicatedNote.version,
+                    created_at: duplicatedNote.created_at,
+                    updated_at: duplicatedNote.updated_at,
+                });
+
+                // Focus the new duplicate note
+                setFocusedNote(duplicatedNote.id);
+            }
+        } catch (error) {
+            console.error("Failed to duplicate note:", error);
+        }
+    };
+
     if (!focusedNote) {
         return (
             <div className="p-4 h-full border-l flex items-center justify-center">
@@ -97,7 +135,31 @@ export const NotesContent = () => {
     return focusedNoteId && (
         <div className="p-4 h-full border-l flex flex-col">
             <div className="flex items-center gap-2 mb-4 justify-end">
-                <Button variant="outline" onClick={() => removeNote(focusedNoteId)}><Trash2 /></Button>
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="sm" onClick={handleDuplicateNote}>
+                                <Copy className="h-4 w-4" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Duplicate note</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="sm" onClick={() => removeNote(focusedNoteId)}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Delete note</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
             </div>
             <div className="flex items-center gap-2 mb-4">
                 <Input

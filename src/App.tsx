@@ -3,8 +3,11 @@ import "./App.css";
 import { AppSidebar } from "./components/app-sidebar";
 import { SiteHeader } from "./components/site-header";
 import { SidebarProvider, SidebarInset } from "./components/ui/sidebar";
+import { Chat } from "./components/chat/chat";
+import { useChatStore } from "./components/chat/store";
 
 function App() {
+  const { isOpen } = useChatStore();
 
   return (
     <SidebarProvider
@@ -18,8 +21,11 @@ function App() {
       <AppSidebar />
       <SidebarInset>
         <SiteHeader />
-        <div className="flex flex-1 flex-col">
-          <Outlet />
+        <div className={`grid h-full ${isOpen ? 'grid-cols-[1fr_400px]' : 'grid-cols-1'} transition-all duration-300`}>
+          <div className="overflow-auto">
+            <Outlet />
+          </div>
+          {isOpen && <Chat />}
         </div>
       </SidebarInset>
     </SidebarProvider>
