@@ -6,13 +6,14 @@ import "../themes/neo-brutalism.css"
 import "../themes/vitage-paper.css"
 import "../themes/cyberpunk.css"
 import "../themes/darkmatter.css"
-export type ThemeName = "default" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper" | "cyberpunk" | "darkmatter"
+import "../themes/vercel.css"
+export type ThemeName = "default" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper" | "cyberpunk" | "darkmatter" | "vercel"
 export type ThemeMode = "light" | "dark"
 
 type ThemeProviderProps = {
   children: React.ReactNode
   // Back-compat: maps to initial name/mode
-  defaultTheme?: "light" | "dark" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper" | "cyberpunk" | "darkmatter"
+  defaultTheme?: "light" | "dark" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper" | "cyberpunk" | "darkmatter" | "vercel"
   storageKey?: string
 }
 
@@ -44,14 +45,14 @@ export function ThemeProvider({
   const [themeName, setThemeName] = useState<ThemeName>(() => {
     try {
       const saved = localStorage.getItem(nameKey) as ThemeName | null
-      if (saved && (["default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper", "cyberpunk", "darkmatter"] as ThemeName[]).includes(saved)) {
+      if (saved && (["default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper", "cyberpunk", "darkmatter", "vercel"] as ThemeName[]).includes(saved)) {
         return saved
       }
     } catch (error) {
       console.warn('Failed to read theme name from localStorage during init:', error)
     }
 
-    if (defaultTheme === "bold-tech" || defaultTheme === "perpetuity" || defaultTheme === "neo-brutalism" || defaultTheme === "vitage-paper" || defaultTheme === "cyberpunk" || defaultTheme === "darkmatter") {
+    if (defaultTheme === "bold-tech" || defaultTheme === "perpetuity" || defaultTheme === "neo-brutalism" || defaultTheme === "vitage-paper" || defaultTheme === "cyberpunk" || defaultTheme === "darkmatter" || defaultTheme === "vercel") {
       return defaultTheme
     }
     return "default"
@@ -80,7 +81,7 @@ export function ThemeProvider({
         const savedThemeName = localStorage.getItem(nameKey) as ThemeName | null
         const savedMode = localStorage.getItem(modeKey) as ThemeMode | null
 
-        if (savedThemeName && (["default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper", "cyberpunk", "darkmatter"] as ThemeName[]).includes(savedThemeName)) {
+        if (savedThemeName && (["default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper", "cyberpunk", "darkmatter", "vercel"] as ThemeName[]).includes(savedThemeName)) {
           setThemeName(prev => {
             if (prev !== savedThemeName) {
               console.log('Hot reload: synced theme name from localStorage:', savedThemeName)
@@ -122,7 +123,7 @@ export function ThemeProvider({
     // Use requestAnimationFrame to ensure DOM updates happen after state settles
     const updateClasses = () => {
       // Remove all possible theme classes
-      root.classList.remove("dark", "default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper", "cyberpunk", "darkmatter")
+      root.classList.remove("dark", "default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper", "cyberpunk", "darkmatter", "vercel")
 
       // Always apply the theme class
       root.classList.add(themeName)
