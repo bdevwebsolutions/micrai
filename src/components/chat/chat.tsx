@@ -5,9 +5,10 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, X, AlertCircle } from "lucide-react";
+import { Send, X, AlertCircle, Settings } from "lucide-react";
 import { useChatStore } from "./store";
 import { openaiService, type ChatMessage } from "./openai";
+import { ChatSettings } from "./settings";
 
 interface Message {
     id: string;
@@ -17,7 +18,7 @@ interface Message {
 }
 
 export const Chat = () => {
-    const { closeChat } = useChatStore();
+    const { closeChat, showSettings, toggleSettings, settings } = useChatStore();
     const [messages, setMessages] = useState<Message[]>([]);
     const [inputValue, setInputValue] = useState("");
     const [isLoading, setIsLoading] = useState(false);
@@ -101,6 +102,10 @@ export const Chat = () => {
         }
     };
 
+    if (showSettings) {
+        return <ChatSettings />;
+    }
+
     return (
         <div className="border-l h-full flex flex-col bg-background">
             {/* Header */}
@@ -178,6 +183,17 @@ export const Chat = () => {
 
             {/* Input */}
             <div className="p-4 border-t">
+                <div className="flex items-center gap-2 mb-2">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={toggleSettings}
+                        className="text-muted-foreground hover:text-foreground"
+                    >
+                        <Settings className="h-4 w-4 mr-1" />
+                        Settings
+                    </Button>
+                </div>
                 <div className="flex gap-2">
                     <Input
                         value={inputValue}
