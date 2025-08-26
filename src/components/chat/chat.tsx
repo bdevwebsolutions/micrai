@@ -201,7 +201,7 @@ export const Chat = () => {
                     >
                         <Settings className="h-4 w-4" />
                     </Button>
-                    <h3 className="font-semibold">AI Assistant</h3>
+                    <h3 className="font-semibold">Muselet chat</h3>
                 </div>
                 <Button
                     variant="ghost"
