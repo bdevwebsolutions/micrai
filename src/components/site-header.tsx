@@ -9,7 +9,7 @@ import { useLocation } from "react-router"
 
 export function SiteHeader() {
   const { pathname } = useLocation()
-  const { isOpen, toggleChat } = useChatStore()
+  const { isOpen, isFullscreen, toggleChat } = useChatStore()
   return (
     <header className="sticky top-0 z-10 flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
       <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
@@ -30,6 +30,7 @@ export function SiteHeader() {
             variant="ghost"
             size="sm"
             onClick={toggleChat}
+            disabled={isFullscreen}
             className={isOpen ? "bg-accent" : ""}
           >
             <MessageCircle className="h-4 w-4" />

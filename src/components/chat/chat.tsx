@@ -36,7 +36,8 @@ export const Chat = () => {
         setCurrentMessages,
         addMessage: addMessageToStore,
         addConversation,
-        setCurrentConversation
+        setCurrentConversation,
+        isFullscreen
     } = useChatStore();
     const [inputValue, setInputValue] = useState("");
     const [isLoading, setIsLoading] = useState(false);
@@ -188,7 +189,7 @@ export const Chat = () => {
     }
 
     return (
-        <div className="border-l h-full flex flex-col bg-background">
+        <div className={`${!isFullscreen ? 'border-l' : ''} h-full flex flex-col bg-background`}>
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b">
                 <div className="flex items-center gap-2">

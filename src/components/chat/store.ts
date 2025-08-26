@@ -10,6 +10,7 @@ interface ChatSettings {
 
 interface ChatState {
     isOpen: boolean;
+    isFullscreen: boolean;
     showSettings: boolean;
     showConversations: boolean;
     currentConversationId: string | null;
@@ -22,6 +23,7 @@ interface ChatState {
     toggleChat: () => void;
     openChat: () => void;
     closeChat: () => void;
+    setFullscreen: (fullscreen: boolean) => void;
     
     // Settings controls
     toggleSettings: () => void;
@@ -54,6 +56,7 @@ export const useChatStore = create<ChatState>()(
     persist(
         (set) => ({
             isOpen: true,
+            isFullscreen: false,
             showSettings: false,
             showConversations: false,
             currentConversationId: null,
@@ -70,6 +73,10 @@ export const useChatStore = create<ChatState>()(
             toggleChat: () => set((state) => ({ isOpen: !state.isOpen })),
             openChat: () => set({ isOpen: true }),
             closeChat: () => set({ isOpen: false }),
+            setFullscreen: (fullscreen) => set({ 
+                isFullscreen: fullscreen,
+                isOpen: fullscreen ? false : true // Close sidebar chat when in fullscreen
+            }),
             
             // Settings controls
             toggleSettings: () => set((state) => ({ 

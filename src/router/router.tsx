@@ -1,5 +1,5 @@
 import App from "@/App";
-import { Home, Settings, Notes } from "@/pages";
+import { Home, Settings, Notes, Chat } from "@/pages";
 import { createBrowserRouter } from "react-router";
 
 export const router = createBrowserRouter([
@@ -18,6 +18,10 @@ export const router = createBrowserRouter([
       {
         path: "notes",
         element: <Notes />
+      },
+      {
+        path: "chat",
+        element: <Chat />
       }
     ]
 

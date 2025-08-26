@@ -4,6 +4,7 @@ import {
 } from "@tabler/icons-react";
 
 import { NavMain } from "@/components/nav/nav-main";
+import { NavGeneral } from "@/components/nav/nav-general";
 import { NavText } from "@/components/nav/nav-text";
 import { NavBottom } from "@/components/nav/nav-bottom";
 import {
@@ -38,6 +39,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent>
         <NavMain />
+        <NavGeneral />
         <NavText />
         <NavBottom />
       </SidebarContent>
