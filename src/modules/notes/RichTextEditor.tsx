@@ -307,7 +307,7 @@ export const RichTextEditor = ({
                     Clear
                 </Button>
             </div>
-
+            <p className="text-xs text-muted-foreground p-2">type / to access AI features</p>
             {/* Editor Content */}
             <EditorContent
                 editor={editor}
