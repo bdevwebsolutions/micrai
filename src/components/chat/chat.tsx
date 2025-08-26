@@ -14,7 +14,6 @@ import {
     createMessage,
     getConversationMessages,
     createConversation,
-    type Message as DBMessage
 } from "./bindings";
 
 interface Message {

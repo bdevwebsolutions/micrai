@@ -173,12 +173,14 @@ export const NotesContent = () => {
                 )}
             </div>
 
-            <RichTextEditor
-                content={content}
-                onChange={handleContentChange}
-                placeholder="Start writing your note..."
-                autoFocus={!!focusedNote}
-            />
+            <div className="flex-1 overflow-hidden">
+                <RichTextEditor
+                    content={content}
+                    onChange={handleContentChange}
+                    placeholder="Start writing your note..."
+                    autoFocus={!!focusedNote}
+                />
+            </div>
         </div>
     );
 };

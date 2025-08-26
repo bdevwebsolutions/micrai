@@ -1,4 +1,5 @@
 import { useEditor, EditorContent } from '@tiptap/react';
+import { useState } from 'react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
@@ -12,6 +13,8 @@ import TaskItem from '@tiptap/extension-task-item';
 import Mention from '@tiptap/extension-mention';
 import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
+import { AIPromptInput } from './components/ai-prompt-input';
+import { notesAIService } from './ai-service';
 import './editor.css';
 import { Button } from "@/components/ui/button";
 import {
@@ -33,7 +36,8 @@ import {
     AlignCenter,
     AlignRight,
     Pilcrow,
-    Minus
+    Minus,
+    Sparkles
 } from "lucide-react";
 
 interface RichTextEditorProps {
@@ -49,6 +53,9 @@ export const RichTextEditor = ({
     placeholder = "Start writing...",
     autoFocus = false
 }: RichTextEditorProps) => {
+    const [showAIPrompt, setShowAIPrompt] = useState(false);
+    const [isAILoading, setIsAILoading] = useState(false);
+    const [aiError, setAIError] = useState<string | null>(null);
     const editor = useEditor({
         extensions: [
             StarterKit,
@@ -94,6 +101,7 @@ export const RichTextEditor = ({
                     class: 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-md',
                 },
             }),
+            // Slash command temporarily disabled
         ],
         content: content,
         onUpdate: ({ editor }) => {
@@ -110,6 +118,45 @@ export const RichTextEditor = ({
         autofocus: autoFocus,
     });
 
+    // Handle AI prompt submission
+    const handleAIPromptSubmit = async (prompt: string) => {
+        if (!editor) return;
+
+        setIsAILoading(true);
+        setAIError(null);
+
+        try {
+            // Get current note context for better AI responses
+            const currentContent = editor.getText();
+
+            const aiResponse = await notesAIService.generateContent({
+                prompt,
+                noteContext: currentContent.length > 0 ? currentContent : undefined,
+            });
+
+            // Sanitize and insert AI response at current cursor position
+            const sanitizedHTML = notesAIService.sanitizeHTMLForTipTap(aiResponse);
+
+            // Insert the AI-generated content
+            editor.chain().focus().insertContent(sanitizedHTML).run();
+
+            setShowAIPrompt(false);
+        } catch (error) {
+            console.error('AI generation failed:', error);
+            setAIError(error instanceof Error ? error.message : 'AI generation failed');
+        } finally {
+            setIsAILoading(false);
+        }
+    };
+
+    const handleAIPromptCancel = () => {
+        setShowAIPrompt(false);
+        setAIError(null);
+        if (editor) {
+            editor.chain().focus().run();
+        }
+    };
+
     if (editor && typeof content === 'string') {
         const current = editor.getHTML();
         if (content !== current) {
@@ -122,7 +169,7 @@ export const RichTextEditor = ({
     }
 
     return (
-        <div className="w-full">
+        <div className="w-full h-full flex flex-col">
             {/* Toolbar */}
             <div className="border-b p-2 flex flex-wrap gap-1 bg-background">
                 <Button
@@ -299,11 +346,59 @@ export const RichTextEditor = ({
                     Clear
                 </Button>
             </div>
-            <p className="text-xs text-muted-foreground p-2">type / to access AI features</p>
+            <div className="flex items-center justify-between px-2 py-1">
+                <p className="text-xs text-muted-foreground">Ai powered notes</p>
+                <div className="flex items-center gap-2">
+                    {showAIPrompt && (
+                        <div className="text-xs text-primary font-medium animate-pulse">
+                            <Sparkles /> AI Assistant Active
+                        </div>
+                    )}
+                    {!showAIPrompt ? (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-xs"
+                            onClick={() => {
+                                setShowAIPrompt(true);
+                            }}
+                        >
+                            <Sparkles /> AI
+                        </Button>
+                    ) : (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-xs"
+                            onClick={handleAIPromptCancel}
+                        >
+                            Close
+                        </Button>
+                    )}
+                </div>
+            </div>
+
+            {/* Error Display */}
+            {aiError && (
+                <div className="mx-2 mb-2 p-2 bg-destructive/10 border border-destructive/20 rounded text-xs text-destructive">
+                    {aiError}
+                </div>
+            )}
+
             {/* Editor Content */}
-            <EditorContent
-                editor={editor}
-                className="tiptap w-full border-none focus:outline-none"
+            <div className="flex-1 overflow-auto">
+                <EditorContent
+                    editor={editor}
+                    className="tiptap w-full h-full focus:outline-none border-none"
+                />
+            </div>
+
+            {/* AI Prompt Input Modal */}
+            <AIPromptInput
+                isVisible={showAIPrompt}
+                onSubmit={handleAIPromptSubmit}
+                onCancel={handleAIPromptCancel}
+                isLoading={isAILoading}
             />
         </div>
     );
