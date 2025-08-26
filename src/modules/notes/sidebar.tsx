@@ -1,10 +1,12 @@
 
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
 import { NewNote } from "./newnote";
 import { useNotesStore } from "./store";
 import { useEffect } from "react";
-import { getAllNotes } from "./bindings";
+import { getAllNotes, deleteNote } from "./bindings";
+import { Trash2 } from "lucide-react";
 
 export const NotesSidebar = () => {
     const {
@@ -13,7 +15,8 @@ export const NotesSidebar = () => {
         setNotes,
         setFocusedNote,
         setSelectedNote,
-        setLoading
+        setLoading,
+        removeNote
     } = useNotesStore();
 
     // Load notes on mount
@@ -48,6 +51,22 @@ export const NotesSidebar = () => {
         setSelectedNote(noteId);
     };
 
+    const handleDeleteNote = async (noteId: string, event: React.MouseEvent) => {
+        event.stopPropagation(); // Prevent note selection when clicking delete
+        try {
+            await deleteNote(noteId);
+            removeNote(noteId);
+
+            // If the deleted note was focused, clear focus
+            if (focusedNoteId === noteId) {
+                setFocusedNote(null);
+                setSelectedNote(null);
+            }
+        } catch (error) {
+            console.error("Failed to delete note:", error);
+        }
+    };
+
     return (
         <div className="bg-background shadow-2xl p-1 h-full flex flex-col">
             {/* Header section - fixed */}
@@ -68,23 +87,37 @@ export const NotesSidebar = () => {
             <div className="flex-1 overflow-y-auto px-3">
                 <div className="flex flex-col gap-1">
                     {notes.map((note) => (
-                        <div
-                            key={note.id}
-                            className={`p-2 rounded-md cursor-pointer transition-colors ${focusedNoteId === note.id
-                                ? 'bg-primary/10 border-l-2 border-primary'
-                                : 'hover:bg-muted'
-                                }`}
-                            onClick={() => handleNoteClick(note.id)}
-                        >
-                            <p className="text-sm font-medium truncate">
-                                {note.title || "Untitled Note"}
-                            </p>
-                            <p className="text-xs text-muted-foreground truncate">
-                                {note.content_text || "No content"}
-                            </p>
-                            <p className="text-xs text-muted-foreground mt-1">
-                                {new Date(note.updated_at).toLocaleDateString()}
-                            </p>
+                        <div key={note.id}>
+                            <div
+                                className={`p-2 cursor-pointer transition-colors group relative ${focusedNoteId === note.id
+                                    ? 'bg-primary/10 border-l-2 border-primary'
+                                    : 'hover:bg-muted'
+                                    }`}
+                                onClick={() => handleNoteClick(note.id)}
+                            >
+                                <div className="flex items-start justify-between">
+                                    <div className="flex-1 min-w-0">
+                                        <p className="text-sm font-medium truncate">
+                                            {note.title || "Untitled Note"}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground truncate">
+                                            {note.content_text || "No content"}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground mt-1">
+                                            {new Date(note.updated_at).toLocaleDateString()}
+                                        </p>
+                                    </div>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6 p-0 ml-2 flex-shrink-0"
+                                        onClick={(e) => handleDeleteNote(note.id, e)}
+                                    >
+                                        <Trash2 className="h-3 w-3" />
+                                    </Button>
+                                </div>
+                            </div>
+                            <Separator />
                         </div>
                     ))}
 

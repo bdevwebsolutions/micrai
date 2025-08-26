@@ -1,14 +1,5 @@
 # Notes App TODO
 
-## 🚨 Current Issues to Fix
-- [x] **SQLx Error**: ~~`unresolved imports sqlx::sqlite, sqlx::Sqlite`~~ ✅ FIXED
-  - ✅ Added sqlite feature flag in sqlx dependency
-  - ✅ Added Row trait import
-- [x] **Database Connection**: ~~SQLite error code 14~~ ✅ FIXED
-  - ✅ Added `mode=rwc` flag to SQLite URL
-  - ✅ Improved directory creation handling
-  - ✅ Database fully functional
-
 ## 🎯 Rich Text Editor Implementation Plan
 
 ### Recommended: TipTap Editor
@@ -21,12 +12,12 @@
 - Active development
 
 ### Implementation Steps
-1. **Install Dependencies**
+1. **Install Dependencies** ✅ DONE
    ```bash
    bun add @tiptap/react @tiptap/pm @tiptap/starter-kit
    ```
 
-2. **Essential Extensions**
+2. **Essential Extensions** ✅ DONE
    ```bash
    bun add @tiptap/extension-link
    bun add @tiptap/extension-image  
@@ -42,38 +33,18 @@
    - Modify database to store rich HTML content
    - Keep plain text extraction for search functionality
 
-4. **Basic Editor Component Structure**
-   ```tsx
-   import { useEditor, EditorContent } from '@tiptap/react'
-   import StarterKit from '@tiptap/starter-kit'
+4. **Basic Editor Component Structure** ✅ DONE
+   - Created `src/modules/notes/RichTextEditor.tsx`
+   - Includes all essential extensions (Link, Image, Table, Highlight, TaskList, Mention)
+   - Returns both HTML and plain text via onChange callback
+   - Styled with Tailwind prose classes
 
-   export const RichTextEditor = ({ content, onChange }) => {
-     const editor = useEditor({
-       extensions: [StarterKit],
-       content: content,
-       onUpdate: ({ editor }) => {
-         const html = editor.getHTML()
-         const text = editor.getText()
-         onChange({ html, text }) // Update both content and content_text
-       },
-     })
-
-     return <EditorContent editor={editor} className="prose" />
-   }
-   ```
-
-5. **Content Handling Updates**
-   ```tsx
-   // In NotesContent component
-   const handleContentChange = (editorData) => {
-     setContent(editorData.html)      // Rich HTML for display
-     setContentText(editorData.text)  // Plain text for search
-     
-     if (focusedNoteId) {
-       debouncedSave(focusedNoteId, title, editorData.html, editorData.text)
-     }
-   }
-   ```
+5. **Content Handling Updates** ✅ DONE
+   - Replaced Textarea with RichTextEditor in `src/modules/notes/content.tsx`
+   - Updated `handleContentChange` to handle both HTML and plain text
+   - Modified `debouncedSave` to store rich HTML content and plain text separately
+   - Added HTML content loading with fallback to plain text
+   - HTML content stored in `content` field, plain text in `content_text` for search
 
 ### Alternative Options
 - **React Quill**: Quick setup, familiar interface

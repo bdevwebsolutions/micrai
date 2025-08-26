@@ -5,11 +5,11 @@
 import { useNotesStore } from "./store";
 import { updateNote } from "./bindings";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { RichTextEditor } from "./RichTextEditor";
 import { useEffect, useState, useCallback } from "react";
 import { debounce } from "lodash-es";
 import { Button } from "@/components/ui/button";
-import { Delete, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 
 export const NotesContent = () => {
     const { focusedNoteId, notes, updateNote: updateNoteInStore, removeNote } = useNotesStore();
@@ -24,7 +24,8 @@ export const NotesContent = () => {
     useEffect(() => {
         if (focusedNote) {
             setTitle(focusedNote.title);
-            setContent(focusedNote.content_text);
+            // Use HTML content for rich text, fallback to plain text
+            setContent(focusedNote.content || focusedNote.content_text);
         } else {
             setTitle("");
             setContent("");
@@ -33,7 +34,7 @@ export const NotesContent = () => {
 
     // Debounced save function
     const debouncedSave = useCallback(
-        debounce(async (noteId: string, newTitle: string, newContent: string) => {
+        debounce(async (noteId: string, newTitle: string, newContent: string, newContentText: string) => {
             if (!noteId) return;
 
             try {
@@ -41,8 +42,8 @@ export const NotesContent = () => {
                 const updatedNote = await updateNote({
                     id: noteId,
                     title: newTitle,
-                    content: newContent, // For now, same as content_text
-                    content_text: newContent,
+                    content: newContent, // Rich HTML content
+                    content_text: newContentText, // Plain text for search
                 });
 
                 if (updatedNote) {
@@ -66,15 +67,19 @@ export const NotesContent = () => {
     const handleTitleChange = (newTitle: string) => {
         setTitle(newTitle);
         if (focusedNoteId) {
-            debouncedSave(focusedNoteId, newTitle, content);
+            // For title changes, we need to extract plain text from HTML content
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            const plainText = tempDiv.textContent || tempDiv.innerText || '';
+            debouncedSave(focusedNoteId, newTitle, content, plainText);
         }
     };
 
-    // Handle content change
-    const handleContentChange = (newContent: string) => {
-        setContent(newContent);
+    // Handle content change from rich text editor
+    const handleContentChange = (editorData: { html: string; text: string }) => {
+        setContent(editorData.html);
         if (focusedNoteId) {
-            debouncedSave(focusedNoteId, title, newContent);
+            debouncedSave(focusedNoteId, title, editorData.html, editorData.text);
         }
     };
 
@@ -106,11 +111,10 @@ export const NotesContent = () => {
                 )}
             </div>
 
-            <Textarea
-                value={content}
-                onChange={(e) => handleContentChange(e.target.value)}
+            <RichTextEditor
+                content={content}
+                onChange={handleContentChange}
                 placeholder="Start writing your note..."
-                className="flex-1 resize-none border-none p-0 focus-visible:ring-0"
                 autoFocus={!!focusedNote}
             />
         </div>
