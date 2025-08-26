@@ -39,6 +39,9 @@ async fn run_migrations(pool: &Database) -> Result<()> {
 
     // Run notes module migrations
     crate::modules::notes::database::run_migrations(pool).await?;
+    
+    // Run conversations module migrations
+    crate::modules::conversations::database::run_migrations(pool).await?;
 
     // Create shared tables
     create_shared_tables(pool).await?;

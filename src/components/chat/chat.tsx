@@ -5,10 +5,17 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, X, AlertCircle, Settings } from "lucide-react";
+import { Send, X, AlertCircle, Settings, MessageSquare } from "lucide-react";
 import { useChatStore } from "./store";
 import { openaiService, type ChatMessage } from "./openai";
 import { ChatSettings } from "./settings";
+import { ConversationsList } from "./conversations";
+import {
+    createMessage,
+    getConversationMessages,
+    createConversation,
+    type Message as DBMessage
+} from "./bindings";
 
 interface Message {
     id: string;
@@ -18,12 +25,50 @@ interface Message {
 }
 
 export const Chat = () => {
-    const { closeChat, showSettings, toggleSettings, settings } = useChatStore();
-    const [messages, setMessages] = useState<Message[]>([]);
+    const {
+        closeChat,
+        showSettings,
+        showConversations,
+        toggleSettings,
+        toggleConversations,
+        settings,
+        currentConversationId,
+        currentMessages,
+        setCurrentMessages,
+        addMessage: addMessageToStore,
+        addConversation,
+        setCurrentConversation
+    } = useChatStore();
     const [inputValue, setInputValue] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+    // Convert DB messages to UI messages
+    const messages: Message[] = currentMessages.map(msg => ({
+        id: msg.id,
+        content: msg.content,
+        role: msg.role as 'user' | 'assistant',
+        timestamp: new Date(msg.created_at)
+    }));
+
+    // Load conversation messages when conversation changes
+    useEffect(() => {
+        const loadMessages = async () => {
+            if (currentConversationId) {
+                try {
+                    const dbMessages = await getConversationMessages(currentConversationId);
+                    setCurrentMessages(dbMessages);
+                } catch (error) {
+                    console.error("Failed to load messages:", error);
+                }
+            } else {
+                setCurrentMessages([]);
+            }
+        };
+
+        loadMessages();
+    }, [currentConversationId, setCurrentMessages]);
 
     // Auto-scroll to bottom when new messages are added
     useEffect(() => {
@@ -38,20 +83,47 @@ export const Chat = () => {
     const handleSendMessage = async () => {
         if (!inputValue.trim() || isLoading) return;
 
-        const userMessage: Message = {
-            id: Date.now().toString(),
-            content: inputValue,
-            role: 'user',
-            timestamp: new Date(),
-        };
+        // Ensure we have a conversation
+        let conversationId = currentConversationId;
+        if (!conversationId) {
+            try {
+                const newConversation = await createConversation({
+                    title: inputValue.slice(0, 50) + (inputValue.length > 50 ? "..." : "")
+                });
+                conversationId = newConversation.id;
 
-        setMessages(prev => [...prev, userMessage]);
+                const conversationResponse = {
+                    id: newConversation.id,
+                    title: newConversation.title,
+                    created_at: newConversation.created_at,
+                    updated_at: newConversation.updated_at,
+                    message_count: 0,
+                    last_message_at: undefined,
+                };
+
+                addConversation(conversationResponse);
+                setCurrentConversation(conversationId);
+            } catch (error) {
+                console.error("Failed to create conversation:", error);
+                setError("Failed to create conversation");
+                return;
+            }
+        }
+
         const currentInput = inputValue;
         setInputValue("");
         setIsLoading(true);
         setError(null);
 
         try {
+            // Save user message to database
+            const userDBMessage = await createMessage({
+                conversation_id: conversationId,
+                role: 'user',
+                content: currentInput
+            });
+            addMessageToStore(userDBMessage);
+
             // Convert messages to OpenAI format
             const chatMessages: ChatMessage[] = [
                 {
@@ -68,28 +140,34 @@ export const Chat = () => {
                 }
             ];
 
-            const response = await openaiService.sendMessage(chatMessages);
+            // Get AI response using current settings
+            const response = await openaiService.sendMessage(chatMessages, settings);
 
-            const assistantMessage: Message = {
-                id: (Date.now() + 1).toString(),
-                content: response,
+            // Save assistant message to database
+            const assistantDBMessage = await createMessage({
+                conversation_id: conversationId,
                 role: 'assistant',
-                timestamp: new Date(),
-            };
+                content: response
+            });
+            addMessageToStore(assistantDBMessage);
 
-            setMessages(prev => [...prev, assistantMessage]);
         } catch (error) {
             console.error('Chat error:', error);
             setError(error instanceof Error ? error.message : 'An unexpected error occurred');
 
-            // Add error message to chat
-            const errorMessage: Message = {
-                id: (Date.now() + 1).toString(),
-                content: `Error: ${error instanceof Error ? error.message : 'Failed to get AI response'}`,
-                role: 'assistant',
-                timestamp: new Date(),
-            };
-            setMessages(prev => [...prev, errorMessage]);
+            // Add error message to database and store
+            if (conversationId) {
+                try {
+                    const errorDBMessage = await createMessage({
+                        conversation_id: conversationId,
+                        role: 'assistant',
+                        content: `Error: ${error instanceof Error ? error.message : 'Failed to get AI response'}`
+                    });
+                    addMessageToStore(errorDBMessage);
+                } catch (dbError) {
+                    console.error('Failed to save error message:', dbError);
+                }
+            }
         } finally {
             setIsLoading(false);
         }
@@ -106,11 +184,25 @@ export const Chat = () => {
         return <ChatSettings />;
     }
 
+    if (showConversations) {
+        return <ConversationsList />;
+    }
+
     return (
         <div className="border-l h-full flex flex-col bg-background">
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b">
-                <h3 className="font-semibold">AI Assistant</h3>
+                <div className="flex items-center gap-2">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={toggleSettings}
+                        className="text-muted-foreground hover:text-foreground"
+                    >
+                        <Settings className="h-4 w-4" />
+                    </Button>
+                    <h3 className="font-semibold">AI Assistant</h3>
+                </div>
                 <Button
                     variant="ghost"
                     size="sm"
@@ -187,11 +279,11 @@ export const Chat = () => {
                     <Button
                         variant="ghost"
                         size="sm"
-                        onClick={toggleSettings}
+                        onClick={toggleConversations}
                         className="text-muted-foreground hover:text-foreground"
                     >
-                        <Settings className="h-4 w-4 mr-1" />
-                        Settings
+                        <MessageSquare className="h-4 w-4 mr-1" />
+                        Conversations
                     </Button>
                 </div>
                 <div className="flex gap-2">

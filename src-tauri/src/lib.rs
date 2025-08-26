@@ -55,6 +55,15 @@ pub fn run() {
             modules::notes::search_notes,
             modules::notes::get_notes_count,
             modules::notes::get_recent_notes,
+            modules::conversations::create_conversation,
+            modules::conversations::get_conversation,
+            modules::conversations::get_all_conversations,
+            modules::conversations::update_conversation,
+            modules::conversations::delete_conversation,
+            modules::conversations::create_message,
+            modules::conversations::get_conversation_messages,
+            modules::conversations::get_conversations_count,
+            modules::conversations::get_recent_conversations,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

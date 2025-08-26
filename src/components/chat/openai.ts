@@ -23,17 +23,17 @@ export class OpenAIService {
         return OpenAIService.instance;
     }
 
-    async sendMessage(messages: ChatMessage[]): Promise<string> {
+    async sendMessage(messages: ChatMessage[], settings?: { model: string; maxTokens: number; temperature: number }): Promise<string> {
         try {
             if (!import.meta.env.VITE_OPENAI_KEY) {
                 throw new Error('OpenAI API key not found. Please set VITE_OPENAI_KEY in your environment variables.');
             }
 
             const response = await openai.chat.completions.create({
-                model: 'gpt-4.1-nano',
+                model: settings?.model || 'gpt-4o-mini',
                 messages: messages,
-                max_tokens: 1000,
-                temperature: 0.7,
+                max_tokens: settings?.maxTokens || 1000,
+                temperature: settings?.temperature || 0.7,
             });
 
             const content = response.choices[0]?.message?.content;
@@ -59,17 +59,17 @@ export class OpenAIService {
         }
     }
 
-    async sendMessageStream(messages: ChatMessage[], onChunk: (chunk: string) => void): Promise<void> {
+    async sendMessageStream(messages: ChatMessage[], onChunk: (chunk: string) => void, settings?: { model: string; maxTokens: number; temperature: number }): Promise<void> {
         try {
             if (!import.meta.env.VITE_OPENAI_KEY) {
                 throw new Error('OpenAI API key not found. Please set VITE_OPENAI_KEY in your environment variables.');
             }
 
             const stream = await openai.chat.completions.create({
-                model: 'gpt-3.5-turbo',
+                model: settings?.model || 'gpt-4o-mini',
                 messages: messages,
-                max_tokens: 1000,
-                temperature: 0.7,
+                max_tokens: settings?.maxTokens || 1000,
+                temperature: settings?.temperature || 0.7,
                 stream: true,
             });
 
