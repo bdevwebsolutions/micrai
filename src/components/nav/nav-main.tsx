@@ -1,5 +1,6 @@
 import { IconDashboard } from "@tabler/icons-react";
 import { Link } from "react-router";
+import { useLocation } from "react-router";
 
 import {
   SidebarGroup,
@@ -19,6 +20,7 @@ const items = [
 ]
 
 export function NavMain() {
+  const { pathname } = useLocation();
   return (
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-2">
@@ -27,7 +29,11 @@ export function NavMain() {
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton tooltip={item.title} asChild>
+              <SidebarMenuButton
+                tooltip={item.title}
+                asChild
+                isActive={pathname === item.url}
+              >
                 <Link to={item.url}>
                   {item.icon && <item.icon />}
                   <span>{item.title}</span>
