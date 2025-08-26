@@ -22,7 +22,7 @@ function App() {
       <SidebarInset>
         <SiteHeader />
         <div className={`grid h-full ${isOpen && !isFullscreen ? 'grid-cols-[1fr_400px]' : 'grid-cols-1'} transition-all duration-300`}>
-          <div className="overflow-auto">
+          <div className="overflow-hidden border-b">
             <Outlet />
           </div>
           {isOpen && !isFullscreen && <Chat />}
