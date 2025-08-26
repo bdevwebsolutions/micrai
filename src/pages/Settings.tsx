@@ -1,4 +1,4 @@
-import { Select, SelectTrigger } from "@/components/ui/select"
+// import { Select, SelectTrigger } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { Palette } from "lucide-react"
 import { SettingGroup } from "@/components/settings/SettingGroup"
