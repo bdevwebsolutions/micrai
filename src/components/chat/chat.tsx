@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, X, AlertCircle, Settings, MessageSquare } from "lucide-react";
+import { Send, X, AlertCircle, Settings, MessageSquare, Copy, Check } from "lucide-react";
 import { useChatStore } from "./store";
 import { openaiService, type ChatMessage } from "./openai";
 import { ChatSettings } from "./settings";
@@ -42,6 +42,7 @@ export const Chat = () => {
     const [inputValue, setInputValue] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
     const scrollAreaRef = useRef<HTMLDivElement>(null);
 
     // Convert DB messages to UI messages
@@ -240,7 +241,7 @@ export const Chat = () => {
                     {messages.map((message) => (
                         <div
                             key={message.id}
-                            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                            className={`flex group ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                         >
                             <div
                                 className={`max-w-[80%] rounded-lg p-3 ${message.role === 'user'
@@ -248,10 +249,30 @@ export const Chat = () => {
                                     : 'bg-muted'
                                     }`}
                             >
-                                <p className="text-sm">{message.content}</p>
-                                <p className="text-xs opacity-70 mt-1">
-                                    {message.timestamp.toLocaleTimeString()}
-                                </p>
+                                <div className="flex justify-between items-start gap-2">
+                                    <div className="flex-1">
+                                        <p className="text-sm">{message.content}</p>
+                                        <p className="text-xs opacity-70 mt-1">
+                                            {message.timestamp.toLocaleTimeString()}
+                                        </p>
+                                    </div>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className={`h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity ${message.role === 'user' ? 'text-primary-foreground hover:text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                                        onClick={() => {
+                                            navigator.clipboard.writeText(message.content);
+                                            setCopiedMessageId(message.id);
+                                            setTimeout(() => setCopiedMessageId(null), 2000);
+                                        }}
+                                    >
+                                        {copiedMessageId === message.id ? (
+                                            <Check className="h-3 w-3" />
+                                        ) : (
+                                            <Copy className="h-3 w-3" />
+                                        )}
+                                    </Button>
+                                </div>
                             </div>
                         </div>
                     ))}
