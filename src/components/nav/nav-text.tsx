@@ -1,4 +1,4 @@
-import { IconNotes } from "@tabler/icons-react"
+import { IconList, IconNotes } from "@tabler/icons-react"
 import { Link } from "react-router"
 import { useLocation } from "react-router"
 
@@ -17,6 +17,11 @@ const items = [
         title: "Notes",
         url: "/notes",
         icon: IconNotes,
+    },
+    {
+        title: "Tasks",
+        url: "/tasks",
+        icon: IconList,
     }
 ]
 

@@ -166,14 +166,14 @@ export const NotesContent = () => {
                     value={title}
                     onChange={(e) => handleTitleChange(e.target.value)}
                     placeholder="Untitled Note"
-                    className="text-lg font-semibold border-none p-0 h-auto focus-visible:ring-0"
+                    className="text-lg font-semibold border-none p-0 h-auto focus-visible:ring-0 p-2"
                 />
                 {isSaving && (
                     <span className="text-xs text-muted-foreground">Saving...</span>
                 )}
             </div>
 
-            <div className="flex-1 min-h-0 overflow-hidden">
+            <div className="flex-1 min-h-0 overflow-hidden text-md">
                 <RichTextEditor
                     content={content}
                     onChange={handleContentChange}

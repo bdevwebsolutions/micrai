@@ -6,8 +6,15 @@ import { SidebarProvider, SidebarInset } from "./components/ui/sidebar";
 import { Chat } from "./components/chat/chat";
 import { useChatStore } from "./components/chat/store";
 
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import { useEffect } from "react";
+
 function App() {
   const { isOpen, isFullscreen } = useChatStore();
+
+  useEffect(() => {
+    getCurrentWindow().setFullscreen(true);
+  }, []);
 
   return (
     <div>
