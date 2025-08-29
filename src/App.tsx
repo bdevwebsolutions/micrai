@@ -22,7 +22,7 @@ function App() {
         <AppSidebar />
         <SidebarInset>
           <SiteHeader />
-          <div className={`grid h-[calc(100vh-var(--header-height))] ${isOpen && !isFullscreen ? 'grid-cols-[1fr_400px]' : 'grid-cols-1'} transition-all duration-300`}>
+          <div className={`grid h-[calc(100vh-var(--header-height))] ${isOpen && !isFullscreen ? 'grid-cols-[1fr_400px]' : 'grid-cols-1'} transition-all duration-300 border-b border-border`}>
             <div className="h-full overflow-hidden">
               <Outlet />
             </div>

@@ -101,7 +101,7 @@ export const NotesSidebar = () => {
     };
 
     return (
-        <div className="bg-background p-1 h-full flex flex-col border-b border-border">
+        <div className="bg-background p-1 h-full flex flex-col">
             {/* Header section - fixed */}
             <div className="flex flex-col gap-2 p-3">
                 <div>

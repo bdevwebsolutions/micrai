@@ -43,7 +43,7 @@ export function Home() {
     return (
         <div className="container p-8">
             <div className="mb-8">
-                <h1 className="text-3xl font-bold tracking-tight">Welcome to Muselet</h1>
+                <h1 className="text-3xl font-bold tracking-tight">Welcome to Micrai</h1>
                 <p className="text-muted-foreground mt-2">
                     Select a module below to get started
                 </p>

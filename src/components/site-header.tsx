@@ -20,10 +20,7 @@ export function SiteHeader() {
         />
         <h1 className="text-base font-medium">{pathname.split("/").pop()}</h1>
         <div className="w-full h-full grid place-items-center">
-          <Input
-            className="max-w-2xl w-full"
-            placeholder={"Search..."}
-          />
+
         </div>
         <div className="flex items-center gap-2">
           <Button

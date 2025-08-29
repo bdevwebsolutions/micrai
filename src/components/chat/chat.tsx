@@ -202,7 +202,7 @@ export const Chat = () => {
                     >
                         <Settings className="h-4 w-4" />
                     </Button>
-                    <h3 className="font-semibold">Muselet chat</h3>
+                    <h3 className="font-semibold">Micrai chat</h3>
                 </div>
                 <Button variant="ghost" size="sm" onClick={closeChat}>
                     <X className="h-4 w-4" />
