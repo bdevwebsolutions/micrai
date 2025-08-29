@@ -169,7 +169,7 @@ export const RichTextEditor = ({
     }
 
     return (
-        <div className="w-full h-full flex flex-col">
+        <div className="w-full h-full max-h-full flex flex-col">
             {/* Toolbar */}
             <div className="border-b p-2 flex flex-wrap gap-1 bg-background">
                 <Button
@@ -386,10 +386,10 @@ export const RichTextEditor = ({
             )}
 
             {/* Editor Content */}
-            <div className="flex-1 overflow-auto">
+            <div className="flex-1 min-h-0 overflow-auto">
                 <EditorContent
                     editor={editor}
-                    className="tiptap w-full h-full focus:outline-none border-none"
+                    className="tiptap w-full focus:outline-none border-none"
                 />
             </div>
 

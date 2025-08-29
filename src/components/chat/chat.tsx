@@ -190,9 +190,9 @@ export const Chat = () => {
     }
 
     return (
-        <div className={`${!isFullscreen ? 'border-l' : ''} h-full flex flex-col bg-background`}>
+        <div className={`${!isFullscreen ? "border-l" : ""} h-full max-h-full flex flex-col bg-background`}>
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b">
+            <div className="flex items-center justify-between p-4 border-b shrink-0">
                 <div className="flex items-center gap-2">
                     <Button
                         variant="ghost"
@@ -204,18 +204,14 @@ export const Chat = () => {
                     </Button>
                     <h3 className="font-semibold">Muselet chat</h3>
                 </div>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={closeChat}
-                >
+                <Button variant="ghost" size="sm" onClick={closeChat}>
                     <X className="h-4 w-4" />
                 </Button>
             </div>
 
             {/* Error Display */}
             {error && (
-                <div className="mx-4 mt-2 p-3 bg-destructive/10 border border-destructive/20 rounded-lg flex items-center gap-2">
+                <div className="mx-4 mt-2 p-3 bg-destructive/10 border border-destructive/20 rounded-lg flex items-center gap-2 shrink-0">
                     <AlertCircle className="h-4 w-4 text-destructive" />
                     <p className="text-sm text-destructive">{error}</p>
                     <Button
@@ -229,9 +225,9 @@ export const Chat = () => {
                 </div>
             )}
 
-            {/* Messages */}
-            <ScrollArea ref={scrollAreaRef} className="flex-1 p-4">
-                <div className="space-y-4">
+            {/* Messages (scrollable area) */}
+            <ScrollArea ref={scrollAreaRef} className="flex-1 min-h-0">
+                <div className="space-y-4 p-4">
                     {messages.length === 0 && (
                         <div className="text-center text-muted-foreground py-8">
                             <p className="text-sm">Start a conversation with the AI assistant</p>
@@ -241,12 +237,12 @@ export const Chat = () => {
                     {messages.map((message) => (
                         <div
                             key={message.id}
-                            className={`flex group ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                            className={`flex group ${message.role === "user" ? "justify-end" : "justify-start"}`}
                         >
                             <div
-                                className={`max-w-[80%] rounded-lg p-3 ${message.role === 'user'
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'bg-muted'
+                                className={`max-w-[80%] rounded-lg p-3 ${message.role === "user"
+                                    ? "bg-primary text-primary-foreground"
+                                    : "bg-muted"
                                     }`}
                             >
                                 <div className="flex justify-between items-start gap-2">
@@ -259,7 +255,10 @@ export const Chat = () => {
                                     <Button
                                         variant="ghost"
                                         size="sm"
-                                        className={`h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity ${message.role === 'user' ? 'text-primary-foreground hover:text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                                        className={`h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity ${message.role === "user"
+                                            ? "text-primary-foreground hover:text-primary-foreground"
+                                            : "text-muted-foreground hover:text-foreground"
+                                            }`}
                                         onClick={() => {
                                             navigator.clipboard.writeText(message.content);
                                             setCopiedMessageId(message.id);
@@ -295,7 +294,7 @@ export const Chat = () => {
             </ScrollArea>
 
             {/* Input */}
-            <div className="p-4 border-t">
+            <div className="p-4 border-t shrink-0">
                 <div className="flex items-center gap-2 mb-2">
                     <Button
                         variant="ghost"
@@ -327,4 +326,6 @@ export const Chat = () => {
             </div>
         </div>
     );
+
+
 };

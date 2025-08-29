@@ -133,7 +133,7 @@ export const NotesContent = () => {
     }
 
     return focusedNoteId && (
-        <div className="p-4 h-full border-l flex flex-col">
+        <div className="p-4 h-full border-l flex flex-col min-h-0">
             <div className="flex items-center gap-2 mb-4 justify-end">
                 <TooltipProvider>
                     <Tooltip>
@@ -173,7 +173,7 @@ export const NotesContent = () => {
                 )}
             </div>
 
-            <div className="flex-1 overflow-hidden">
+            <div className="flex-1 min-h-0 overflow-hidden">
                 <RichTextEditor
                     content={content}
                     onChange={handleContentChange}

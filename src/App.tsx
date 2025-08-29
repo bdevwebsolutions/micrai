@@ -10,26 +10,33 @@ function App() {
   const { isOpen, isFullscreen } = useChatStore();
 
   return (
-    <SidebarProvider
-      style={
-        {
-          "--sidebar-width": "calc(var(--spacing) * 72)",
-          "--header-height": "calc(var(--spacing) * 12)",
-        } as React.CSSProperties
-      }
-    >
-      <AppSidebar />
-      <SidebarInset>
-        <SiteHeader />
-        <div className={`grid h-full ${isOpen && !isFullscreen ? 'grid-cols-[1fr_400px]' : 'grid-cols-1'} transition-all duration-300`}>
-          <div className="overflow-hidden border-b">
-            <Outlet />
+    <div>
+      <SidebarProvider
+        style={
+          {
+            "--sidebar-width": "calc(var(--spacing) * 72)",
+            "--header-height": "calc(var(--spacing) * 12)",
+          } as React.CSSProperties
+        }
+      >
+        <AppSidebar />
+        <SidebarInset>
+          <SiteHeader />
+          <div className={`grid h-[calc(100vh-var(--header-height))] ${isOpen && !isFullscreen ? 'grid-cols-[1fr_400px]' : 'grid-cols-1'} transition-all duration-300`}>
+            <div className="h-full overflow-hidden border">
+              <Outlet />
+            </div>
+            {isOpen && !isFullscreen && (
+              <div className="h-full overflow-hidden">
+                <Chat />
+              </div>
+            )}
           </div>
-          {isOpen && !isFullscreen && <Chat />}
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+        </SidebarInset>
+      </SidebarProvider>
+    </div>
   );
 }
 
 export default App;
+
