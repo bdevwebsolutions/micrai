@@ -39,9 +39,9 @@ export const ChatSettings = () => {
     };
 
     return (
-        <div className="border-l h-full flex flex-col bg-background">
+        <div className="border-l border-border h-full flex flex-col bg-background">
             {/* Header */}
-            <div className="flex items-center gap-3 p-4 border-b">
+            <div className="flex items-center gap-3 p-4 border-b border-border">
                 <Button
                     variant="ghost"
                     size="sm"

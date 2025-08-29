@@ -190,9 +190,9 @@ export const Chat = () => {
     }
 
     return (
-        <div className={`${!isFullscreen ? "border-l" : ""} h-full max-h-full flex flex-col bg-background`}>
+        <div className={`${!isFullscreen ? "border-l" : ""} border-border h-full max-h-full flex flex-col bg-background`}>
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b shrink-0">
+            <div className="flex items-center justify-between p-4 border-b border-border shrink-0">
                 <div className="flex items-center gap-2">
                     <Button
                         variant="ghost"
@@ -294,7 +294,7 @@ export const Chat = () => {
             </ScrollArea>
 
             {/* Input */}
-            <div className="p-4 border-t shrink-0">
+            <div className="p-4 border-t border-border shrink-0">
                 <div className="flex items-center gap-2 mb-2">
                     <Button
                         variant="ghost"

@@ -123,7 +123,7 @@ export const NotesContent = () => {
 
     if (!focusedNote) {
         return (
-            <div className="p-4 h-full border-l flex items-center justify-center">
+            <div className="p-4 h-full border-l border-border flex items-center justify-center">
                 <div className="text-center text-muted-foreground">
                     <p className="text-lg">No note selected</p>
                     <p className="text-sm">Select a note from the sidebar or create a new one</p>
@@ -133,7 +133,7 @@ export const NotesContent = () => {
     }
 
     return focusedNoteId && (
-        <div className="p-4 h-full border-l flex flex-col min-h-0">
+        <div className="p-4 h-full border-l border-border flex flex-col min-h-0">
             <div className="flex items-center gap-2 mb-4 justify-end">
                 <TooltipProvider>
                     <Tooltip>

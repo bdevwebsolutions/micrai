@@ -171,7 +171,7 @@ export const RichTextEditor = ({
     return (
         <div className="w-full h-full max-h-full flex flex-col">
             {/* Toolbar */}
-            <div className="border-b p-2 flex flex-wrap gap-1 bg-background">
+            <div className="border-b border-border p-2 flex flex-wrap gap-1 bg-background">
                 <Button
                     variant={editor.isActive('bold') ? 'default' : 'ghost'}
                     size="sm"

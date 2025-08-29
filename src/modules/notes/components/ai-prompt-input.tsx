@@ -55,8 +55,8 @@ export const AIPromptInput = ({
 
     return (
         <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-background border rounded-lg shadow-lg w-full max-w-md">
-                <div className="flex items-center gap-2 p-3 border-b">
+            <div className="bg-background border border-border rounded-lg shadow-lg w-full max-w-md">
+                <div className="flex items-center gap-2 p-3 border-b border-border">
                     <Sparkles className="h-4 w-4 text-primary" />
                     <span className="text-sm font-medium">AI Assistant</span>
                     <Button

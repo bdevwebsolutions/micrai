@@ -145,9 +145,9 @@ export const ConversationsList = () => {
     };
 
     return (
-        <div className="border-l h-full flex flex-col bg-background">
+        <div className="border-l border-border h-full flex flex-col bg-background">
             {/* Header */}
-            <div className="flex items-center gap-3 p-4 border-b">
+            <div className="flex items-center gap-3 p-4 border-b border-border">
                 <Button
                     variant="ghost"
                     size="sm"
@@ -159,7 +159,7 @@ export const ConversationsList = () => {
             </div>
 
             {/* Search and New Conversation */}
-            <div className="p-4 space-y-3 border-b">
+            <div className="p-4 space-y-3 border-b border-border">
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -203,8 +203,8 @@ export const ConversationsList = () => {
                                 <div
                                     key={conversation.id}
                                     className={`group relative p-3 rounded-lg cursor-pointer transition-colors hover:bg-muted ${currentConversationId === conversation.id
-                                            ? 'bg-primary/10 border border-primary/20'
-                                            : ''
+                                        ? 'bg-primary/10 border border-primary/20'
+                                        : ''
                                         }`}
                                     onClick={() => setCurrentConversation(conversation.id)}
                                 >
