@@ -6,6 +6,22 @@ import { useCallback } from "react"
 export const ThemeSelect = () => {
     const { themeName, setThemeName, mode, setMode } = useTheme()
 
+    // Map theme values to display names
+    const themeDisplayNames: Record<ThemeName, string> = {
+        "default": "Default",
+        "bold-tech": "Bold Tech",
+        "perpetuity": "Perpetuity",
+        "neo-brutalism": "Neo Brutalism",
+        "vitage-paper": "Vitage Paper",
+        "cyberpunk": "Cyberpunk",
+        "darkmatter": "Darkmatter",
+        "vercel": "Vercel",
+        "amber-minimal": "Amber Minimal",
+        "amethyst-haze": "Amethyst Haze",
+        "claude": "Claude",
+        "mono": "Mono"
+    }
+
     const handleThemeChange = useCallback((val: string) => {
         setThemeName(val as ThemeName)
     }, [setThemeName])
@@ -20,7 +36,7 @@ export const ThemeSelect = () => {
             <p>Theme</p>
             <div className="flex flex-row gap-2">
                 <Select onValueChange={handleThemeChange} value={themeName}>
-                    <SelectTrigger className="w-full">{themeName}</SelectTrigger>
+                    <SelectTrigger className="w-full">{themeDisplayNames[themeName]}</SelectTrigger>
                     <SelectContent>
                         <SelectItem value="default">Default</SelectItem>
                         <SelectItem value="bold-tech">Bold Tech</SelectItem>
@@ -30,6 +46,10 @@ export const ThemeSelect = () => {
                         <SelectItem value="cyberpunk">Cyberpunk</SelectItem>
                         <SelectItem value="darkmatter">Darkmatter</SelectItem>
                         <SelectItem value="vercel">Vercel</SelectItem>
+                        <SelectItem value="amber-minimal">Amber Minimal</SelectItem>
+                        <SelectItem value="amethyst-haze">Amethyst Haze</SelectItem>
+                        <SelectItem value="claude">Claude</SelectItem>
+                        <SelectItem value="mono">Mono</SelectItem>
                     </SelectContent>
                 </Select>
                 <Button onClick={handleModeToggle} className="min-w-32">

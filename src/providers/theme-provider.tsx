@@ -7,13 +7,17 @@ import "../themes/vitage-paper.css"
 import "../themes/cyberpunk.css"
 import "../themes/darkmatter.css"
 import "../themes/vercel.css"
-export type ThemeName = "default" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper" | "cyberpunk" | "darkmatter" | "vercel"
+import "../themes/amber-minimal.css"
+import "../themes/amethyst-haze.css"
+import "../themes/claude.css"
+import "../themes/mono.css"
+export type ThemeName = "default" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper" | "cyberpunk" | "darkmatter" | "vercel" | "amber-minimal" | "amethyst-haze" | "claude" | "mono"
 export type ThemeMode = "light" | "dark"
 
 type ThemeProviderProps = {
   children: React.ReactNode
   // Back-compat: maps to initial name/mode
-  defaultTheme?: "light" | "dark" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper" | "cyberpunk" | "darkmatter" | "vercel"
+  defaultTheme?: "light" | "dark" | "bold-tech" | "perpetuity" | "neo-brutalism" | "vitage-paper" | "cyberpunk" | "darkmatter" | "vercel" | "amber-minimal" | "amethyst-haze" | "claude" | "mono"
   storageKey?: string
 }
 
@@ -45,14 +49,14 @@ export function ThemeProvider({
   const [themeName, setThemeName] = useState<ThemeName>(() => {
     try {
       const saved = localStorage.getItem(nameKey) as ThemeName | null
-      if (saved && (["default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper", "cyberpunk", "darkmatter", "vercel"] as ThemeName[]).includes(saved)) {
+      if (saved && (["default", "bold-tech", "perpetuity", "neo-brutalism", "vitage-paper", "cyberpunk", "darkmatter", "vercel", "amber-minimal", "amethyst-haze", "claude", "mono"] as ThemeName[]).includes(saved)) {
         return saved
       }
     } catch (error) {
       console.warn('Failed to read theme name from localStorage during init:', error)
     }
 
-    if (defaultTheme === "bold-tech" || defaultTheme === "perpetuity" || defaultTheme === "neo-brutalism" || defaultTheme === "vitage-paper" || defaultTheme === "cyberpunk" || defaultTheme === "darkmatter" || defaultTheme === "vercel") {
+    if (defaultTheme === "bold-tech" || defaultTheme === "perpetuity" || defaultTheme === "neo-brutalism" || defaultTheme === "vitage-paper" || defaultTheme === "cyberpunk" || defaultTheme === "darkmatter" || defaultTheme === "vercel" || defaultTheme === "amber-minimal" || defaultTheme === "amethyst-haze" || defaultTheme === "claude" || defaultTheme === "mono") {
       return defaultTheme
     }
     return "default"
