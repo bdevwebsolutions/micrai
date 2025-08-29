@@ -49,6 +49,14 @@ export const THEMES = {
   "vitage-paper": {
     name: "Vitage Paper",
     cssImport: () => import("./vitage-paper.css")
+  },
+  "notebook": {
+    name: "Notebook",
+    cssImport: () => import("./notebook.css")
+  },
+  "twitter": {
+    name: "Twitter",
+    cssImport: () => import("./twitter.css")
   }
 } as const
 
